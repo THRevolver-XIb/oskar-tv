@@ -13,11 +13,9 @@ export default function AdminPage() {
   const [poster, setPoster] = useState('');
   const [message, setMessage] = useState('');
 
-  // Movie Magic Import States
+  // Magic Import States
   const [tmdbId, setTmdbId] = useState('');
   const [magicMessage, setMagicMessage] = useState('');
-
-  // TV Series Magic Import States
   const [tvTmdbId, setTvTmdbId] = useState('');
   const [tvMagicMessage, setTvMagicMessage] = useState('');
 
@@ -32,9 +30,15 @@ export default function AdminPage() {
 
   useEffect(() => {
     if (loggedIn) {
-      fetch('/api/get-content').then(res => res.json()).then(data => setMovies(data));
+      loadContent();
     }
   }, [loggedIn]);
+
+  async function loadContent() {
+    const res = await fetch('/api/get-content');
+    const data = await res.json();
+    setMovies(data);
+  }
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -45,6 +49,20 @@ export default function AdminPage() {
     });
     if (res.ok) setLoggedIn(true);
     else setError('كلمة المرور خاطئة');
+  }
+
+  async function handleDelete(id: string, title: string) {
+    if (!confirm(`هل أنت متأكد من حذف "${title}"؟ سيتم حذف جميع الحلقات والسيرفرات المرتبطة به.`)) return;
+    
+    const res = await fetch(`/api/delete-content?id=${id}`, {
+      method: 'DELETE',
+    });
+    
+    if (res.ok) {
+      loadContent(); // Refresh the list
+    } else {
+      alert('حدث خطأ أثناء الحذف.');
+    }
   }
 
   async function handleAddContent(e: React.FormEvent) {
@@ -59,7 +77,7 @@ export default function AdminPage() {
     if (res.ok) {
       setMessage('✅ تم إضافة المحتوى بنجاح!');
       setTitleAr(''); setTitleEn(''); setPoster('');
-      fetch('/api/get-content').then(res => res.json()).then(data => setMovies(data));
+      loadContent();
     } else {
       setMessage('❌ حدث خطأ.');
     }
@@ -78,7 +96,7 @@ export default function AdminPage() {
     if (res.ok) {
       setMagicMessage(`✅ ${data.message}`);
       setTmdbId('');
-      fetch('/api/get-content').then(res => res.json()).then(data => setMovies(data));
+      loadContent();
     } else {
       setMagicMessage(`❌ ${data.error}`);
     }
@@ -97,7 +115,7 @@ export default function AdminPage() {
     if (res.ok) {
       setTvMagicMessage(`✅ ${data.message}`);
       setTvTmdbId('');
-      fetch('/api/get-content').then(res => res.json()).then(data => setMovies(data));
+      loadContent();
     } else {
       setTvMagicMessage(`❌ ${data.error}`);
     }
@@ -148,46 +166,20 @@ export default function AdminPage() {
       
       {/* FORM 0: MAGIC IMPORT MOVIE */}
       <div className="bg-zinc-900 p-6 rounded-xl border-2 border-green-600/50">
-        <h2 className="text-xl font-bold text-white mb-2 flex items-center gap-2">
-          ✨ استيراد فيلم سحري (من TMDB)
-        </h2>
-        <p className="text-sm text-zinc-400 mb-4">
-          أدخل رقم TMDB للفيلم (مثال: Inception هو 27205) لجلب الاسم والصورة وإضافة 4 سيرفرات تلقائياً.
-        </p>
+        <h2 className="text-xl font-bold text-white mb-2 flex items-center gap-2">✨ استيراد فيلم سحري (من TMDB)</h2>
         <form onSubmit={handleMagicImport} className="space-y-4">
-          <input
-            placeholder="رقم TMDB للفيلم (مثال: 27205)"
-            value={tmdbId}
-            onChange={(e) => setTmdbId(e.target.value)}
-            required
-            className="w-full bg-zinc-800 border border-zinc-700 rounded-lg p-3 text-white outline-none focus:border-green-500"
-          />
-          <button className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg transition">
-            استيراد وإضافة السيرفرات
-          </button>
+          <input placeholder="رقم TMDB للفيلم (مثال: 27205)" value={tmdbId} onChange={(e) => setTmdbId(e.target.value)} required className="w-full bg-zinc-800 border border-zinc-700 rounded-lg p-3 text-white outline-none focus:border-green-500" />
+          <button className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg transition">استيراد وإضافة السيرفرات</button>
           {magicMessage && <p className="text-center text-sm font-medium text-zinc-300">{magicMessage}</p>}
         </form>
       </div>
 
       {/* FORM 0.5: MAGIC IMPORT TV SERIES */}
       <div className="bg-zinc-900 p-6 rounded-xl border-2 border-blue-600/50">
-        <h2 className="text-xl font-bold text-white mb-2 flex items-center gap-2">
-          📺 استيراد مسلسل سحري (من TMDB)
-        </h2>
-        <p className="text-sm text-zinc-400 mb-4">
-          أدخل رقم TMDB للمسلسل (مثال: Breaking Bad هو 1396) لجلب جميع المواسم والحلقات وإضافة سيرفرات لكل حلقة.
-        </p>
+        <h2 className="text-xl font-bold text-white mb-2 flex items-center gap-2">📺 استيراد مسلسل سحري (من TMDB)</h2>
         <form onSubmit={handleMagicImportTV} className="space-y-4">
-          <input
-            placeholder="رقم TMDB للمسلسل (مثال: 1396)"
-            value={tvTmdbId}
-            onChange={(e) => setTvTmdbId(e.target.value)}
-            required
-            className="w-full bg-zinc-800 border border-zinc-700 rounded-lg p-3 text-white outline-none focus:border-blue-500"
-          />
-          <button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition">
-            استيراد المسلسل كاملاً
-          </button>
+          <input placeholder="رقم TMDB للمسلسل (مثال: 1396)" value={tvTmdbId} onChange={(e) => setTvTmdbId(e.target.value)} required className="w-full bg-zinc-800 border border-zinc-700 rounded-lg p-3 text-white outline-none focus:border-blue-500" />
+          <button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition">استيراد المسلسل كاملاً</button>
           {tvMagicMessage && <p className="text-center text-sm font-medium text-zinc-300">{tvMagicMessage}</p>}
         </form>
       </div>
@@ -232,6 +224,33 @@ export default function AdminPage() {
           <button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition">إضافة السيرفر</button>
           {serverMessage && <p className="text-center text-sm font-medium text-zinc-300">{serverMessage}</p>}
         </form>
+      </div>
+
+      {/* FORM 3: CONTENT MANAGER / DELETE */}
+      <div className="bg-zinc-900 p-6 rounded-xl border-2 border-red-600/30">
+        <h2 className="text-xl font-bold text-white mb-4">🗑️ إدارة المحتوى (حذف)</h2>
+        <p className="text-sm text-zinc-400 mb-4">يمكنك حذف أي فيلم أو مسلسل من هنا. سيتم حذف جميع الحلقات والسيرفرات المرتبطة به تلقائياً.</p>
+        
+        <div className="space-y-2 max-h-96 overflow-y-auto pr-2">
+          {movies.length === 0 && <p className="text-zinc-500">لا يوجد محتوى حالياً.</p>}
+          {movies.map((m) => (
+            <div key={m.id} className="flex items-center justify-between bg-zinc-800 p-3 rounded-lg border border-zinc-700">
+              <div className="flex items-center gap-3">
+                {m.poster && <img src={m.poster} alt={m.titleAr} className="w-8 h-12 object-cover rounded" />}
+                <div>
+                  <p className="text-white font-bold text-sm">{m.titleAr}</p>
+                  <p className="text-zinc-400 text-xs">{m.type} • {m.year}</p>
+                </div>
+              </div>
+              <button 
+                onClick={() => handleDelete(m.id, m.titleAr)}
+                className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition"
+              >
+                حذف
+              </button>
+            </div>
+          ))}
+        </div>
       </div>
 
     </div>
