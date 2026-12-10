@@ -1,0 +1,141 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Content {
+  id           String    @id @default(cuid())
+  slug         String    @unique
+  titleAr      String
+  titleEn      String?
+  description  String?
+  poster       String?
+  backdrop     String?
+  year         Int?
+  rating       Float?
+  type         String
+  category     String    @default("GENERAL")
+  isTranslated Boolean   @default(true)
+  ageRating    String?
+  quality      String?
+  genres       String    @default("")
+  cast         String    @default("")
+  tmdbId       Int?
+  isFeatured   Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  episodes     Episode[]
+  sources      Source[]
+  reviews      Review[]
+}
+
+model Episode {
+  id          String    @id @default(cuid())
+  contentId   String
+  content     Content   @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  seasonNum   Int       @default(1)
+  episodeNum  Int
+  titleAr     String
+  runtime     Int?
+  thumbnail   String?
+  airDate     DateTime?
+  sources     Source[]
+  @@unique([contentId, seasonNum, episodeNum])
+}
+
+model Source {
+  id         String    @id @default(cuid())
+  contentId  String?
+  content    Content?  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  episodeId  String?
+  episode    Episode?  @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  
+  // NEW LINES TO FIX THE ERROR:
+  matchId    String?
+  match      Match?    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  provider   String
+  url        String
+  quality    String?
+  type       String
+  language   String?
+  isVip      Boolean   @default(false)
+  isWorking  Boolean   @default(true)
+}
+
+model Channel {
+  id        String          @id @default(cuid())
+  slug      String          @unique
+  nameAr    String
+  nameEn    String?
+  logo      String?
+  category  String
+  country   String?
+  isActive  Boolean         @default(true)
+  sources   ChannelSource[]
+}
+
+model ChannelSource {
+  id        String  @id @default(cuid())
+  channelId String
+  channel   Channel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  url       String
+  quality   String?
+}
+
+model Match {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  league      String
+  homeTeam    String
+  awayTeam    String
+  homeLogo    String?
+  awayLogo    String?
+  kickoff     DateTime
+  status      String    @default("scheduled")
+  homeScore   Int?
+  awayScore   Int?
+  stadium     String?
+  referee     String?
+  broadcaster String?
+  events      MatchEvent[]
+  highlights  Highlight[]
+  sources     Source[]
+  createdAt   DateTime  @default(now())
+}
+
+model MatchEvent {
+  id        String   @id @default(cuid())
+  matchId   String
+  match     Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  minute    Int
+  type      String
+  player    String
+  team      String
+}
+
+model Highlight {
+  id        String   @id @default(cuid())
+  matchId   String
+  match     Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  title     String
+  videoUrl  String
+  thumbnail String?
+  duration  String?
+  type      String
+  createdAt DateTime @default(now())
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  contentId String
+  content   Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  name      String
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+}
