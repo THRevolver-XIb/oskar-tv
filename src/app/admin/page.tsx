@@ -13,9 +13,13 @@ export default function AdminPage() {
   const [poster, setPoster] = useState('');
   const [message, setMessage] = useState('');
 
-  // Magic Import States
+  // Movie Magic Import States
   const [tmdbId, setTmdbId] = useState('');
   const [magicMessage, setMagicMessage] = useState('');
+
+  // TV Series Magic Import States
+  const [tvTmdbId, setTvTmdbId] = useState('');
+  const [tvMagicMessage, setTvMagicMessage] = useState('');
 
   // Server Form States
   const [movies, setMovies] = useState<any[]>([]);
@@ -80,6 +84,25 @@ export default function AdminPage() {
     }
   }
 
+  async function handleMagicImportTV(e: React.FormEvent) {
+    e.preventDefault();
+    setTvMagicMessage('جاري جلب الحلقات والسيرفرات... (قد يستغرق دقيقة)');
+    const res = await fetch('/api/magic-import-tv', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tmdbId: tvTmdbId }),
+    });
+    const data = await res.json();
+    
+    if (res.ok) {
+      setTvMagicMessage(`✅ ${data.message}`);
+      setTvTmdbId('');
+      fetch('/api/get-content').then(res => res.json()).then(data => setMovies(data));
+    } else {
+      setTvMagicMessage(`❌ ${data.error}`);
+    }
+  }
+
   async function handleAddServer(e: React.FormEvent) {
     e.preventDefault();
     if (!selectedContentId) return setServerMessage('❌ يرجى اختيار المحتوى');
@@ -123,17 +146,17 @@ export default function AdminPage() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-10 space-y-8">
       
-      {/* FORM 0: MAGIC IMPORT */}
+      {/* FORM 0: MAGIC IMPORT MOVIE */}
       <div className="bg-zinc-900 p-6 rounded-xl border-2 border-green-600/50">
         <h2 className="text-xl font-bold text-white mb-2 flex items-center gap-2">
-          ✨ استيراد سحري (من TMDB)
+          ✨ استيراد فيلم سحري (من TMDB)
         </h2>
         <p className="text-sm text-zinc-400 mb-4">
           أدخل رقم TMDB للفيلم (مثال: Inception هو 27205) لجلب الاسم والصورة وإضافة 4 سيرفرات تلقائياً.
         </p>
         <form onSubmit={handleMagicImport} className="space-y-4">
           <input
-            placeholder="رقم TMDB (مثال: 27205)"
+            placeholder="رقم TMDB للفيلم (مثال: 27205)"
             value={tmdbId}
             onChange={(e) => setTmdbId(e.target.value)}
             required
@@ -146,7 +169,30 @@ export default function AdminPage() {
         </form>
       </div>
 
-      {/* FORM 1: ADD NEW CONTENT */}
+      {/* FORM 0.5: MAGIC IMPORT TV SERIES */}
+      <div className="bg-zinc-900 p-6 rounded-xl border-2 border-blue-600/50">
+        <h2 className="text-xl font-bold text-white mb-2 flex items-center gap-2">
+          📺 استيراد مسلسل سحري (من TMDB)
+        </h2>
+        <p className="text-sm text-zinc-400 mb-4">
+          أدخل رقم TMDB للمسلسل (مثال: Breaking Bad هو 1396) لجلب جميع المواسم والحلقات وإضافة سيرفرات لكل حلقة.
+        </p>
+        <form onSubmit={handleMagicImportTV} className="space-y-4">
+          <input
+            placeholder="رقم TMDB للمسلسل (مثال: 1396)"
+            value={tvTmdbId}
+            onChange={(e) => setTvTmdbId(e.target.value)}
+            required
+            className="w-full bg-zinc-800 border border-zinc-700 rounded-lg p-3 text-white outline-none focus:border-blue-500"
+          />
+          <button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition">
+            استيراد المسلسل كاملاً
+          </button>
+          {tvMagicMessage && <p className="text-center text-sm font-medium text-zinc-300">{tvMagicMessage}</p>}
+        </form>
+      </div>
+
+      {/* FORM 1: ADD NEW CONTENT MANUALLY */}
       <div className="bg-zinc-900 p-6 rounded-xl border border-zinc-800">
         <h2 className="text-xl font-bold text-white mb-4">إضافة محتوى جديد (يدوياً)</h2>
         <form onSubmit={handleAddContent} className="space-y-4">
