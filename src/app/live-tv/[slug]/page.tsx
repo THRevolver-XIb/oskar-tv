@@ -8,6 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function ChannelPage({ params }: { params: Promise<{ slug: string }> }) {
   const resolvedParams = await params;
+  
   const channel = await prisma.channel.findUnique({
     where: { slug: resolvedParams.slug },
     include: { sources: true },
@@ -25,13 +26,19 @@ export default async function ChannelPage({ params }: { params: Promise<{ slug: 
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-6">
-      <div className="flex items-center gap-2 mb-4">
+      <div className="flex items-center gap-3 mb-6">
         <Link href="/live-tv" className="text-zinc-400 hover:text-white transition">
           <ArrowRight className="w-5 h-5" />
         </Link>
+        
         <h1 className="text-2xl font-bold text-white">{channel.nameAr}</h1>
-        <span className="bg-[#e50914] text-white text-[10px] font-bold px-2 py-0.5 rounded-full animate-pulse">?????</span>
+        
+        {/* The Live Badge */}
+        <span className="bg-[#e50914] text-white text-[10px] font-bold px-2 py-0.5 rounded-full animate-pulse">
+          مباشر
+        </span>
       </div>
+
       <VideoPlayer sources={sources} />
     </div>
   );

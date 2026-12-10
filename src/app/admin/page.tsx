@@ -28,6 +28,14 @@ export default function AdminPage() {
   const [serverType, setServerType] = useState('hls');
   const [serverMessage, setServerMessage] = useState('');
 
+  // Channel Form States
+  const [channelName, setChannelName] = useState('');
+  const [channelLogo, setChannelLogo] = useState('');
+  const [channelCategory, setChannelCategory] = useState('sports');
+  const [channelUrl, setChannelUrl] = useState('');
+  const [channelQuality, setChannelQuality] = useState('1080p');
+  const [channelMessage, setChannelMessage] = useState('');
+
   useEffect(() => {
     if (loggedIn) {
       loadContent();
@@ -52,17 +60,10 @@ export default function AdminPage() {
   }
 
   async function handleDelete(id: string, title: string) {
-    if (!confirm(`هل أنت متأكد من حذف "${title}"؟ سيتم حذف جميع الحلقات والسيرفرات المرتبطة به.`)) return;
-    
-    const res = await fetch(`/api/delete-content?id=${id}`, {
-      method: 'DELETE',
-    });
-    
-    if (res.ok) {
-      loadContent(); // Refresh the list
-    } else {
-      alert('حدث خطأ أثناء الحذف.');
-    }
+    if (!confirm(`هل أنت متأكد من حذف "${title}"؟`)) return;
+    const res = await fetch(`/api/delete-content?id=${id}`, { method: 'DELETE' });
+    if (res.ok) loadContent();
+    else alert('حدث خطأ أثناء الحذف.');
   }
 
   async function handleAddContent(e: React.FormEvent) {
@@ -137,6 +138,30 @@ export default function AdminPage() {
       setUrl(''); setProvider('');
     } else {
       setServerMessage('❌ حدث خطأ.');
+    }
+  }
+
+  async function handleAddChannel(e: React.FormEvent) {
+    e.preventDefault();
+    setChannelMessage('جاري الحفظ...');
+    
+    const res = await fetch('/api/add-channel', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ 
+        nameAr: channelName, 
+        logo: channelLogo, 
+        category: channelCategory, 
+        url: channelUrl,
+        quality: channelQuality
+      }),
+    });
+    
+    if (res.ok) {
+      setChannelMessage('✅ تم إضافة القناة بنجاح!');
+      setChannelName(''); setChannelLogo(''); setChannelUrl('');
+    } else {
+      setChannelMessage('❌ حدث خطأ.');
     }
   }
 
@@ -226,7 +251,31 @@ export default function AdminPage() {
         </form>
       </div>
 
-      {/* FORM 3: CONTENT MANAGER / DELETE */}
+      {/* FORM 3: ADD LIVE TV CHANNEL */}
+      <div className="bg-zinc-900 p-6 rounded-xl border-2 border-orange-600/30">
+        <h2 className="text-xl font-bold text-white mb-4">📺 إضافة قناة مباشرة (Live TV)</h2>
+        <form onSubmit={handleAddChannel} className="space-y-4">
+          <input placeholder="اسم القناة (مثال: beIN Sports 1)" value={channelName} onChange={(e) => setChannelName(e.target.value)} required className="w-full bg-zinc-800 border border-zinc-700 rounded-lg p-3 text-white outline-none focus:border-orange-500" />
+          <input placeholder="رابط الشعار (Logo URL) - اختياري" value={channelLogo} onChange={(e) => setChannelLogo(e.target.value)} className="w-full bg-zinc-800 border border-zinc-700 rounded-lg p-3 text-white outline-none focus:border-orange-500" />
+          <input placeholder="رابط البث المباشر (m3u8)" value={channelUrl} onChange={(e) => setChannelUrl(e.target.value)} required className="w-full bg-zinc-800 border border-zinc-700 rounded-lg p-3 text-white outline-none focus:border-orange-500" />
+          
+          <div className="grid grid-cols-2 gap-4">
+            <select value={channelCategory} onChange={(e) => setChannelCategory(e.target.value)} className="w-full bg-zinc-800 border border-zinc-700 rounded-lg p-3 text-white outline-none focus:border-orange-500">
+              <option value="sports">رياضة (Sports)</option>
+              <option value="news">أخبار (News)</option>
+              <option value="movies">أفلام (Movies)</option>
+              <option value="kids">أطفال (Kids)</option>
+              <option value="general">عام (General)</option>
+            </select>
+            <input placeholder="الجودة" value={channelQuality} onChange={(e) => setChannelQuality(e.target.value)} className="w-full bg-zinc-800 border border-zinc-700 rounded-lg p-3 text-white outline-none focus:border-orange-500" />
+          </div>
+          
+          <button className="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 rounded-lg transition">إضافة القناة</button>
+          {channelMessage && <p className="text-center text-sm font-medium text-zinc-300">{channelMessage}</p>}
+        </form>
+      </div>
+
+      {/* FORM 4: CONTENT MANAGER / DELETE */}
       <div className="bg-zinc-900 p-6 rounded-xl border-2 border-red-600/30">
         <h2 className="text-xl font-bold text-white mb-4">🗑️ إدارة المحتوى (حذف)</h2>
         <p className="text-sm text-zinc-400 mb-4">يمكنك حذف أي فيلم أو مسلسل من هنا. سيتم حذف جميع الحلقات والسيرفرات المرتبطة به تلقائياً.</p>
