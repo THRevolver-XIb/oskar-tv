@@ -32,57 +32,70 @@ export default async function MatchPage({ params }: { params: Promise<{ slug: st
 
       {/* Scoreboard */}
       <div className="bg-zinc-900 rounded-2xl p-6 border border-zinc-800 text-center mb-6">
-        <p className="text-[#e50914] text-sm font-bold mb-2">{match.league}</p>
+        <p className="text-[#e50914] text-sm font-bold mb-6">{match.league}</p>
         
         <div className="flex items-center justify-between gap-4">
-          <div className="flex-1">
-            <div className="w-16 h-16 mx-auto bg-zinc-800 rounded-full mb-2 flex items-center justify-center text-2xl">🛡️</div>
-            <h2 className="text-lg font-bold text-white">{match.homeTeam}</h2>
+          {/* Home Team */}
+          <div className="flex-1 flex flex-col items-center">
+            {match.homeLogo ? (
+              <img src={match.homeLogo} alt={match.homeTeam} className="w-20 h-20 md:w-24 md:h-24 object-contain mb-3" />
+            ) : (
+              <div className="w-20 h-20 md:w-24 md:h-24 bg-zinc-800 rounded-full mb-3 flex items-center justify-center text-3xl">🛡️</div>
+            )}
+            <h2 className="text-lg md:text-xl font-bold text-white">{match.homeTeam}</h2>
           </div>
           
-          <div className="px-6">
+          {/* Score / Time */}
+          <div className="px-4 flex flex-col items-center">
             {isLive && (
-              <span className="text-xs bg-red-600 text-white px-3 py-1 rounded-full font-bold animate-pulse block mb-2">مباشر الآن</span>
+              <span className="text-xs bg-red-600 text-white px-3 py-1 rounded-full font-bold animate-pulse block mb-3">مباشر الآن</span>
             )}
             {isFinished && (
-              <span className="text-xs bg-zinc-700 text-white px-3 py-1 rounded-full font-bold block mb-2">انتهت</span>
+              <span className="text-xs bg-zinc-700 text-white px-3 py-1 rounded-full font-bold block mb-3">انتهت</span>
             )}
             {match.status === 'scheduled' && (
-              <span className="text-xs bg-zinc-700 text-white px-3 py-1 rounded-full font-bold block mb-2">
-                {new Date(match.kickoff).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}
+              <span className="text-xs bg-zinc-700 text-white px-3 py-1 rounded-full font-bold block mb-3">
+                {new Date(match.kickoff).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })}
               </span>
             )}
             
-            <div className="text-4xl font-black text-white">
+            <div className="text-5xl font-black text-white" dir="ltr">
               {match.homeScore !== null ? match.homeScore : 0} - {match.awayScore !== null ? match.awayScore : 0}
             </div>
           </div>
 
-          <div className="flex-1">
-            <div className="w-16 h-16 mx-auto bg-zinc-800 rounded-full mb-2 flex items-center justify-center text-2xl">🛡️</div>
-            <h2 className="text-lg font-bold text-white">{match.awayTeam}</h2>
+          {/* Away Team */}
+          <div className="flex-1 flex flex-col items-center">
+            {match.awayLogo ? (
+              <img src={match.awayLogo} alt={match.awayTeam} className="w-20 h-20 md:w-24 md:h-24 object-contain mb-3" />
+            ) : (
+              <div className="w-20 h-20 md:w-24 md:h-24 bg-zinc-800 rounded-full mb-3 flex items-center justify-center text-3xl">🛡️</div>
+            )}
+            <h2 className="text-lg md:text-xl font-bold text-white">{match.awayTeam}</h2>
           </div>
         </div>
       </div>
 
       {/* Match Info Card */}
-      <div className="bg-zinc-900 rounded-xl p-4 border border-zinc-800 mb-6">
-        <div className="grid grid-cols-2 gap-4 text-sm">
+      <div className="bg-zinc-900 rounded-xl p-5 border border-zinc-800 mb-6">
+        <div className="grid grid-cols-2 gap-6 text-sm text-right">
           <div>
             <p className="text-zinc-500 mb-1">الملعب</p>
-            <p className="text-white font-medium">{match.stadium || 'غير محدد'}</p>
+            <p className="text-white font-medium">{match.stadium && match.stadium !== 'غير محدد' ? match.stadium : 'غير محدد'}</p>
           </div>
           <div>
             <p className="text-zinc-500 mb-1">القناة الناقلة</p>
-            <p className="text-white font-medium">{match.broadcaster || 'غير محدد'}</p>
+            <p className="text-white font-medium">{match.broadcaster && match.broadcaster !== 'غير محدد' ? match.broadcaster : 'غير محدد'}</p>
           </div>
           <div>
             <p className="text-zinc-500 mb-1">التاريخ</p>
-            <p className="text-white font-medium">{new Date(match.kickoff).toLocaleDateString('en-GB')}</p>
+            <p className="text-white font-medium" dir="ltr">
+              {new Date(match.kickoff).toLocaleDateString('en-GB')}
+            </p>
           </div>
           <div>
             <p className="text-zinc-500 mb-1">الحكم</p>
-            <p className="text-white font-medium">{match.referee || 'غير محدد'}</p>
+            <p className="text-white font-medium">{match.referee && match.referee !== 'غير محدد' ? match.referee : 'غير محدد'}</p>
           </div>
         </div>
       </div>
@@ -94,7 +107,7 @@ export default async function MatchPage({ params }: { params: Promise<{ slug: st
           <div className="bg-zinc-900 rounded-xl p-4 border border-zinc-800 space-y-4">
             {match.events.map((event) => (
               <div key={event.id} className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-full bg-zinc-800 flex items-center justify-center font-bold text-sm text-zinc-300">
+                <div className="w-10 h-10 rounded-full bg-zinc-800 flex items-center justify-center font-bold text-sm text-zinc-300" dir="ltr">
                   {event.minute}'
                 </div>
                 <div>

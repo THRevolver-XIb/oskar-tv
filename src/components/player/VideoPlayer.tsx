@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Hls from 'hls.js';
+import { useLanguage } from '@/components/LanguageProvider';
 
 export type PlayerSource = {
   id: string;
@@ -8,11 +9,13 @@ export type PlayerSource = {
   url: string;
   type: 'hls' | 'embed' | 'mp4';
   quality?: string | null;
+  language?: string | null;
 };
 
 export function VideoPlayer({ sources, poster }: { sources: PlayerSource[]; poster?: string }) {
   const [active, setActive] = useState<PlayerSource | undefined>(sources[0]);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const { t, translateServer } = useLanguage();
 
   useEffect(() => {
     if (!active) return;
@@ -35,7 +38,7 @@ export function VideoPlayer({ sources, poster }: { sources: PlayerSource[]; post
   if (!active) {
     return (
       <div className="aspect-video w-full bg-zinc-900 rounded-xl grid place-items-center text-zinc-400">
-        لا توجد روابط مشاهدة متاحة لهذا المحتوى حالياً.
+        {t('no_sources')}
       </div>
     );
   }
@@ -58,20 +61,30 @@ export function VideoPlayer({ sources, poster }: { sources: PlayerSource[]; post
       </div>
 
       {sources.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {sources.map((s) => (
-            <button
-              key={s.id}
-              onClick={() => setActive(s)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition ${
-                s.id === active.id
-                  ? 'bg-[#e50914] text-white'
-                  : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'
-              }`}
-            >
-              {s.provider} {s.quality ? `· ${s.quality}` : ''}
-            </button>
-          ))}
+        <div className="bg-zinc-900/50 p-4 rounded-xl border border-zinc-800">
+          <h3 className="text-white font-bold mb-3 text-sm">{t('servers_title')}</h3>
+          <div className="space-y-2">
+            {sources.map((s) => (
+              <button
+                key={s.id}
+                onClick={() => setActive(s)}
+                className={"w-full flex items-center justify-between p-3 rounded-lg border transition " + (s.id === active.id ? "border-[#e50914] bg-[#e50914]/10" : "border-zinc-700 bg-zinc-800 hover:border-zinc-500")}
+              >
+                <div className="flex items-center gap-3">
+                  <div className={"w-8 h-8 rounded-full flex items-center justify-center " + (s.id === active.id ? "bg-[#e50914] text-white" : "bg-zinc-700 text-zinc-400")}>
+                    ▶
+                  </div>
+                  <div className="text-right">
+                    <p className="text-sm font-bold text-white">{translateServer(s.provider)}</p>
+                    <p className="text-xs text-zinc-400">{t('live_badge')}</p>
+                  </div>
+                </div>
+                <div className="text-xs font-bold text-yellow-500 border border-yellow-500 px-2 py-1 rounded">
+                  {s.quality || 'HD'}
+                </div>
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </div>
