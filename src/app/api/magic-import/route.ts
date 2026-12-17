@@ -21,13 +21,13 @@ export async function POST(req: NextRequest) {
     if (!movieRes.ok) return NextResponse.json({ error: 'Movie not found on TMDB' }, { status: 404 });
     const movieData = await movieRes.json();
 
-    const translationPromises = TMDB_LANGS.map(async (l, idx) => {
+    const translationPromises = TMDB_LANGS.map(async (l: string, idx: number) => {
       const [res, imgRes] = await Promise.all([
         fetch('https://api.themoviedb.org/3/movie/' + tmdbId + '?api_key=' + apiKey + '&language=' + l),
         fetch('https://api.themoviedb.org/3/movie/' + tmdbId + '/images?api_key=' + apiKey + '&include_image_language=' + LANG_CODES[idx] + ',en,null')
       ]);
-      const d = res.ok ? await res.json() : null;
-      const im = imgRes.ok ? await imgRes.json() : null;
+      const d: any = res.ok ? await res.json() : null;
+      const im: any = imgRes.ok ? await imgRes.json() : null;
       return { code: LANG_CODES[idx], d, im };
     });
     const translationsRaw = await Promise.all(translationPromises);
@@ -43,18 +43,18 @@ export async function POST(req: NextRequest) {
     const titleEn = movieData.original_title;
     const slug = ((titleEn || titleAr).toLowerCase().replace(/[^a-z0-9]+/g, '-')) + '-' + Date.now();
 
-    const translationsCreate = translationsRaw.filter(t => t.d).map(t => {
-      const posters = t.im?.posters || [];
-      const backdrops = t.im?.backdrops || [];
-      const bestPoster = posters.find(p => p.iso_639_1 === t.code) || posters.find(p => p.iso_639_1 === 'en') || posters[0];
-      const bestBackdrop = backdrops.find(b => b.iso_639_1 === t.code) || backdrops.find(b => b.iso_639_1 === 'en') || backdrops[0];
+    const translationsCreate = translationsRaw.filter((t: any) => t.d).map((t: any) => {
+      const posters: any[] = t.im?.posters || [];
+      const backdrops: any[] = t.im?.backdrops || [];
+      const bestPoster = posters.find((p: any) => p.iso_639_1 === t.code) || posters.find((p: any) => p.iso_639_1 === 'en') || posters[0];
+      const bestBackdrop = backdrops.find((b: any) => b.iso_639_1 === t.code) || backdrops.find((b: any) => b.iso_639_1 === 'en') || backdrops[0];
       return {
         lang: t.code,
         title: t.d.title || titleAr,
         description: t.d.overview || '',
         poster: bestPoster?.file_path ? ('https://image.tmdb.org/t/p/w500' + bestPoster.file_path) : (t.d.poster_path ? 'https://image.tmdb.org/t/p/w500' + t.d.poster_path : null),
         backdrop: bestBackdrop?.file_path ? ('https://image.tmdb.org/t/p/original' + bestBackdrop.file_path) : (t.d.backdrop_path ? 'https://image.tmdb.org/t/p/original' + t.d.backdrop_path : null),
-        genres: Array.isArray(t.d.genres) ? t.d.genres.map(g => g.name).join(',') : '',
+        genres: Array.isArray(t.d.genres) ? t.d.genres.map((g: any) => g.name).join(',') : '',
       };
     });
 

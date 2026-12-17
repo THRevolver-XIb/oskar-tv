@@ -368,13 +368,13 @@ export default function AdminPage() {
                     <Calendar className="w-4 h-4" /> {formattedDate}
                   </div>
                   
-                  {Object.entries(groupedMatches[dateKey]).map(([leagueName, matches]) => (
+                  {(Object.entries(groupedMatches[dateKey]) as [string, any[]][]).map(([leagueName, matches]) => (
                     <div key={leagueName}>
                       <div className="px-4 py-1 text-xs font-bold text-cyan-500 bg-zinc-800/50 flex items-center gap-2">
                         <Trophy className="w-3 h-3" /> {leagueName}
                       </div>
                       
-                      {matches.map((m: any) => (
+                      {(matches as any[]).map((m: any) => (
                         <button
                           key={m.id}
                           onClick={() => {
