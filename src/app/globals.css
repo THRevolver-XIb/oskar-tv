@@ -1,14 +1,27 @@
 @import "tailwindcss";
+@source "../";
 
 :root {
   color-scheme: dark;
 }
 
+html,
 body {
   background-color: #09090b;
   color: #fafafa;
-  font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  font-family: var(--font-cairo), system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+
+body {
   padding-bottom: 80px;
+}
+
+@media (min-width: 768px) {
+  body {
+    padding-bottom: 0;
+  }
 }
 
 .no-scrollbar::-webkit-scrollbar {

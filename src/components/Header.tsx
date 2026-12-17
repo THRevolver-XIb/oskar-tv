@@ -19,8 +19,8 @@ export default function Header() {
 
   return (
     <header className="fixed top-0 inset-x-0 bg-[#0f0f11]/90 backdrop-blur-md border-b border-zinc-800 z-50 h-14 flex items-center justify-between px-4">
-      <div className="flex items-center gap-6">
-        <Link href="/" className="text-xl font-black text-[#e50914] tracking-tight">
+      <div className="flex items-center gap-6 min-w-0">
+        <Link href="/" className="text-xl font-black text-[#e50914] tracking-tight whitespace-nowrap shrink-0">
           Oskar <span className="text-white">TV</span>
         </Link>
 
@@ -29,7 +29,12 @@ export default function Header() {
             <Link
               key={l.href}
               href={l.href}
-              className={'text-sm font-bold transition ' + (pathname.startsWith(l.href) ? 'text-[#e50914]' : 'text-zinc-300 hover:text-white')}
+              className={
+                'text-sm font-bold whitespace-nowrap transition ' +
+                (pathname.startsWith(l.href)
+                  ? 'text-[#e50914]'
+                  : 'text-zinc-300 hover:text-white')
+              }
             >
               {l.name}
             </Link>
@@ -37,7 +42,7 @@ export default function Header() {
         </nav>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 shrink-0">
         <LanguageSwitcher />
 
         <Link
